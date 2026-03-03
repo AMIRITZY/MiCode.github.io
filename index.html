@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Waktu bersantai</title>
+<style>
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #1e1e2f, #2c2c54);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  .container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 400px;
+    padding: 10px;
+    box-sizing: border-box;
+  }
+
+  h1 { margin: 5px 0; font-size: 24px; text-align: center; }
+  h2 { margin: 5px 0 15px 0; font-size: 16px; font-weight: normal; text-align: center; }
+
+  .card {
+    width: 90%;
+    max-width: 350px;
+    min-height: 160px;
+    border-radius: 20px;
+    background: #fef3c7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    font-size: 16px;
+    color: #333;
+    text-align: center;
+    cursor: pointer;
+    margin-bottom: 20px;
+    transition: background 0.5s ease;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  }
+
+  .buttons {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  button {
+    flex: 1;
+    max-width: 180px;
+    padding: 12px 0;
+    border: none;
+    border-radius: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    background: white;
+    color: #6a11cb;
+    transition: all 0.3s ease;
+  }
+
+  button:hover {
+    background: #6a11cb;
+    color: white;
+    transform: scale(1.05);
+  }
+
+  .counter { font-size: 13px; color: #ddd; margin-top: 10px; }
+
+  footer {
+    margin-top: 20px;
+    font-size: 12px;
+    color: #bbb;
+    text-align: center;
+  }
+
+  @media (max-width: 480px) {
+    .card { height: 150px; font-size: 15px; padding: 15px; }
+    h1 { font-size: 20px; }
+    h2 { font-size: 14px; }
+    button { max-width: 100%; font-size: 14px; padding: 10px 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Jujur, jujur dan hanya jujur</h1>
+  <h2 id="turn">Giliran: Cowok</h2>
+
+  <div class="card" id="card" onclick="nextQuestion()">
+    Klik kartu untuk mulai ❤️
+  </div>
+
+  <div class="buttons">
+    <button onclick="nextTurn()">Ganti Giliran</button>
+  </div>
+
+  <p class="counter" id="counter"></p>
+</div>
+
+<footer>© 2026 MiCode </footer>
+
+<!-- Background Music -->
+<audio id="bg-music" loop autoplay>
+  <source src="musik.mp3" type="audio/mpeg">
+  Your browser does not support the audio element.
+</audio>
+
+<script>
+const questions = [
+  "Kenangan masa kecil paling membahagiakan?",
+  "Permainan favorit waktu kecil?",
+  "Siapa teman masa kecil yang paling berkesan?",
+  "Momen yang dulu terasa besar tapi sekarang terasa lucu?",
+  "Hal yang dulu kamu takuti waktu kecil?",
+  "Siapa orang yang paling sering menasihati kamu waktu kecil?",
+  "Makanan favorit masa kecil?",
+  "Tempat yang sering kamu kunjungi waktu kecil?",
+  "Cita-cita pertamamu waktu kecil?",
+  "Kenangan keluarga yang paling hangat?",
+  "Pelajaran favorit (dan kenapa)?",
+  "Guru yang paling kamu ingat?",
+  "Momen paling memalukan di sekolah?",
+  "Kamu dulu tipe pendiam atau aktif?",
+  "Pengalaman pertama merasa jatuh cinta?",
+  "Hal paling nekat yang pernah kamu lakukan saat remaja?",
+  "Prestasi kecil yang pernah bikin kamu bangga?",
+  "Lagu yang mengingatkanmu pada masa sekolah?",
+  "Sahabat yang paling berpengaruh dalam hidupmu?",
+  "Masa sekolah yang paling kamu rindukan?",
+  "Kapan kamu merasa mulai jadi dewasa?",
+  "Pelajaran hidup paling penting yang kamu pelajari?",
+  "Kesalahan yang pernah mengubah cara berpikirmu?",
+  "Hal yang dulu kamu tidak suka dari dirimu tapi sekarang kamu terima?",
+  "Momen kamu merasa sangat kuat?",
+  "Momen kamu merasa sangat rapuh?",
+  "Apa yang biasanya membuatmu tenang?",
+  "Apa yang sering kamu overthinking-kan?",
+  "Versi dirimu 5 tahun lalu berbeda bagaimana?",
+  "Hal kecil yang selalu bisa bikin kamu bahagia?",
+  "Pengalaman paling menyentuh dalam hidupmu?",
+  "Kapan terakhir kali kamu menangis karena terharu?",
+  "Apa yang biasanya kamu lakukan saat sedang sedih?",
+  "Kenangan yang tiba-tiba bisa bikin kamu tersenyum sendiri?",
+  "Momen di mana kamu merasa sangat dihargai?",
+  "Pengalaman pertama kali merasa benar-benar dicintai?",
+  "Hal yang membuatmu merasa aman?",
+  "Waktu paling damai dalam hidupmu?",
+  "Siapa orang yang paling membentuk kepribadianmu?",
+  "Kenangan sederhana tapi sangat berarti?",
+  "Versi hidup idealmu seperti apa?",
+  "Tempat yang ingin kamu kunjungi suatu hari nanti?",
+  "Kebiasaan kecil yang ingin kamu bangun?",
+  "Hal sederhana yang ingin kamu capai tahun ini?",
+  "Apa arti bahagia menurutmu sekarang?",
+  "Bagaimana kamu ingin dikenang orang lain?",
+  "Tradisi kecil yang ingin kamu punya?",
+  "Aktivitas sederhana yang ingin sering kita lakukan?",
+  "Momen kecil seperti apa yang ingin kamu perbanyak?",
+  "Jika bisa memberi pesan ke dirimu yang lebih muda, apa isinya?"
+];
+
+const colors = ["#FEE2E2","#FEF3C7","#D1FAE5","#BFDBFE","#F3E8FF","#FDE68A"];
+
+let questionIndex = 0;
+let currentTurn = "Kamu";
+
+function nextQuestion() {
+  document.getElementById("card").innerText = questions[questionIndex];
+  document.getElementById("counter").innerText = 
+      "Pertanyaan " + (questionIndex+1) + " dari " + questions.length;
+  
+  // Ganti warna kartu secara acak
+  const color = colors[Math.floor(Math.random() * colors.length)];
+  document.getElementById("card").style.background = color;
+
+  questionIndex++;
+  if (questionIndex >= questions.length) questionIndex = 0;
+}
+
+function nextTurn() {
+  currentTurn = currentTurn === "Cowok" ? "Cewek" : "Cowok";
+  document.getElementById("turn").innerText = "Giliran: " + currentTurn;
+  document.getElementById("card").innerText = "Klik kartu untuk mulai ❤️";
+  document.getElementById("card").style.background = "#fef3c7";
+}
+
+// Auto play musik (beberapa browser memerlukan interaksi)
+const bgMusic = document.getElementById("bg-music");
+document.body.addEventListener('click', () => {
+  bgMusic.play();
+});
+</script>
+
+</body>
+</html>
